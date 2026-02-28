@@ -6,14 +6,12 @@ from twilio.rest import Client
 
 app = Flask(__name__)
 
-# Environment Variables
 EMAIL = os.environ.get("EMAIL")
 PASSWORD = os.environ.get("PASSWORD")
 TWILIO_SID = os.environ.get("TWILIO_SID")
 TWILIO_AUTH = os.environ.get("TWILIO_AUTH")
 WHATSAPP_TO = os.environ.get("WHATSAPP_TO")
 
-# Initialize Twilio client
 client = Client(TWILIO_SID, TWILIO_AUTH)
 
 
@@ -35,18 +33,20 @@ def check_email():
             message_text = f"📩 New Email!\n\nFrom: {sender}\nSubject: {subject}"
 
             client.messages.create(
-                from_='whatsapp:+14155238886',  # Twilio Sandbox Number
+                from_='whatsapp:+14155238886',
                 body=message_text,
                 to=f'whatsapp:{WHATSAPP_TO}'
             )
 
         mail.logout()
+        return "Email checked successfully"
 
     except Exception as e:
-        print("Error:", str(e))
+        print("ERROR:", str(e))
+        return f"Error occurred: {str(e)}"
 
 
 @app.route("/")
 def home():
-    check_email()
-    return "✅ Email to WhatsApp Agent Running Successfully!"
+    result = check_email()
+    return f"✅ Agent Running<br><br>{result}"
